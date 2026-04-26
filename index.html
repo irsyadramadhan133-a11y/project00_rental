@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaptopRent - Katalog Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none; }
+        .laptop-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        .card-equal {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900">
+
+    <div id="loginPage" class="min-h-screen flex items-center justify-center p-6 bg-blue-50">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-blue-100">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-extrabold text-blue-600 italic">LaptopRent</h2>
+                <p class="text-gray-400 text-sm">Masuk untuk mulai menyewa</p>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="userName" placeholder="Nama Lengkap" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                <input type="text" id="userAddress" placeholder="Alamat Lengkap" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                <input type="number" id="userAccount" placeholder="No. Rekening Pembayaran" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                <input type="number" id="userWA" placeholder="No. WhatsApp (Aktif)" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                <button onclick="handleLogin()" class="w-full bg-blue-600 text-white p-4 rounded-xl font-bold hover:bg-blue-700 shadow-lg transition-all active:scale-95">Masuk Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboardPage" class="hidden min-h-screen">
+        <nav class="bg-white border-b border-gray-200 p-4 sticky top-0 z-50 shadow-sm">
+            <div class="container mx-auto flex justify-between items-center">
+                <h1 class="text-2xl font-black text-blue-600 italic">LaptopRent</h1>
+                <div class="text-right">
+                    <p id="displayUserName" class="text-sm font-bold text-gray-700"></p>
+                    <p id="displayUserAcc" class="text-[10px] text-blue-500 font-mono"></p>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto p-4 max-w-6xl">
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-gray-800">Katalog Tersedia (6 Unit)</h2>
+                <div class="h-1 w-20 bg-blue-600 mt-1 rounded-full"></div>
+            </div>
+
+            <div id="laptopCatalog" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                </div>
+
+            <div id="paymentSection" class="hidden bg-white p-8 rounded-3xl shadow-2xl border border-blue-50 mb-10">
+                <h3 class="text-2xl font-bold mb-6 text-gray-800">Detail Pembayaran</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div id="selectedLaptopInfo" class="space-y-2"></div>
+                    <div class="space-y-4">
+                        <label class="font-bold text-sm text-gray-500 uppercase">Pilih Metode:</label>
+                        <select id="payMethod" class="w-full p-4 bg-gray-100 rounded-xl font-bold" onchange="toggleQRIS()">
+                            <option value="BCA">Bank BCA</option>
+                            <option value="BNI">Bank BNI</option>
+                            <option value="DANA">DANA</option>
+                            <option value="GOPAY">GOPAY</option>
+                            <option value="QRIS">SCAN QRIS</option>
+                        </select>
+                        <div id="qrisBox" class="hidden text-center p-4 border-2 border-dashed border-blue-200 rounded-2xl">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=LAPTOPRENT-PAY" class="mx-auto w-32 h-32 rounded-lg">
+                            <p class="text-[10px] mt-2 text-blue-400">Scan QRIS untuk konfirmasi instan</p>
+                        </div>
+                        <button onclick="processPayment()" class="w-full bg-green-500 text-white p-4 rounded-xl font-black text-lg shadow-xl hover:bg-green-600 transition">KONFIRMASI SEWA</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="trackingSection" class="hidden bg-gray-900 text-white p-8 rounded-3xl shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold flex items-center gap-2">
+                        <span class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></span>
+                        Sistem Pelacakan Aktif
+                    </h3>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700 text-center">
+                    <p class="font-mono text-blue-400 mb-2">GPS ID: LR-2026-X99</p>
+                    <p class="text-sm">Lokasi Saat Ini: <span class="text-yellow-400 font-bold">Area Cileungsi & Sekitarnya</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data 6 Laptop dengan Gambar Terpilih (Source: Unsplash khusus Tech)
+        const laptops = [
+            { id: 1, nama: "ROG Strix G15", img: "https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?w=500&q=80", spec: "RTX 3050, Ryzen 7, RAM 16GB, 512GB SSD", harga: 150000 },
+            { id: 2, nama: "MacBook Air M2", img: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500&q=80", spec: "Apple M2, 8GB RAM, 256GB SSD Retina", harga: 200000 },
+            { id: 3, nama: "Legion Pro 5i", img: "https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=500&q=80", spec: "RTX 4060, i7-13th, 16GB RAM, 1TB SSD", harga: 220000 },
+            { id: 4, nama: "ASUS Zenbook OLED", img: "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=500&q=80", spec: "OLED Screen, i5, 16GB RAM, Thin & Light", harga: 140000 },
+            { id: 5, nama: "Dell XPS 15", img: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=500&q=80", spec: "InfinityEdge, i7, 16GB RAM, Premium Design", harga: 195000 },
+            { id: 6, nama: "HP Pavilion Aero", img: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500&q=80", spec: "Ryzen 5, 8GB RAM, SSD 512GB, Ultra Light", harga: 110000 }
+        ];
+
+        let currentUser = {};
+
+        function handleLogin() {
+            const name = document.getElementById('userName').value;
+            const acc = document.getElementById('userAccount').value;
+            const wa = document.getElementById('userWA').value;
+
+            if(!name || !acc || !wa) return alert("Lengkapi data untuk keamanan sewa!");
+
+            currentUser = { name, acc, wa };
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.remove('hidden');
+            document.getElementById('displayUserName').innerText = `Halo, ${name}`;
+            document.getElementById('displayUserAcc').innerText = `REK: ${acc}`;
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const container = document.getElementById('laptopCatalog');
+            container.innerHTML = laptops.map(lt => `
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300 card-equal">
+                    <img src="${lt.img}" class="laptop-img mb-4 shadow-sm" alt="${lt.nama}">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">${lt.nama}</h3>
+                        <p class="text-[11px] text-gray-400 mb-4 uppercase tracking-widest font-bold">${lt.spec}</p>
+                    </div>
+                    <div class="flex justify-between items-center pt-4 border-t border-gray-50">
+                        <div>
+                            <span class="text-blue-600 font-black text-lg">Rp ${lt.harga.toLocaleString()}</span>
+                            <span class="text-[10px] text-gray-400">/hari</span>
+                        </div>
+                        <button onclick="selectLaptop('${lt.nama}', ${lt.harga})" class="bg-blue-600 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-md hover:bg-blue-700 active:scale-90 transition">Sewa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectLaptop(nama, harga) {
+            document.getElementById('paymentSection').classList.remove('hidden');
+            document.getElementById('selectedLaptopInfo').innerHTML = `
+                <p class="text-gray-500">Unit Terpilih:</p>
+                <h4 class="text-2xl font-black text-blue-600">${nama}</h4>
+                <div class="mt-4 p-4 bg-blue-50 rounded-2xl">
+                    <p class="text-xs text-blue-400">Tagihan Anda:</p>
+                    <p class="text-2xl font-bold text-gray-800">Rp ${harga.toLocaleString()}</p>
+                </div>
+                <p class="text-[10px] text-red-500 mt-2 italic">*Pembayaran otomatis terverifikasi dengan rekening: ${currentUser.acc}</p>
+            `;
+            window.scrollTo({top: document.getElementById('paymentSection').offsetTop - 50, behavior: 'smooth'});
+        }
+
+        function toggleQRIS() {
+            const method = document.getElementById('payMethod').value;
+            const qrisBox = document.getElementById('qrisBox');
+            method === 'QRIS' ? qrisBox.classList.remove('hidden') : qrisBox.classList.add('hidden');
+        }
+
+        function processPayment() {
+            alert(`SUKSES!\n\nPembayaran via ${document.getElementById('payMethod').value} berhasil.\nLaptop akan dikirim ke alamat Anda.\n\nSistem Pelacak (GPS) telah diaktifkan.`);
+            document.getElementById('paymentSection').classList.add('hidden');
+            document.getElementById('trackingSection').classList.remove('hidden');
+            window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>
